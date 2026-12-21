@@ -12,6 +12,5 @@ Short, beginner-friendly notes I wrote while studying on [TryHackMe](https://try
 | 4 | [Windows CMD and PowerShell](04-windows-cmd-and-powershell.md) | System, network and process commands |
 | 5 | [File Forensics](05-file-forensics.md) | Identify files, read metadata and find hidden data |
 | 6 | [Domain Controller Authentication](06-domain-controller-authentication.md) | How Kerberos and NetNTLM work |
-| 7 | [Nmap Port Scanning](nmap.md) | TCP and UDP scans, version detection, port knocking, `curl` and `nc` |
 
 > Use these commands only on systems you own or are allowed to test, such as TryHackMe labs.
