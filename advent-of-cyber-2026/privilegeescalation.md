@@ -1,6 +1,6 @@
 # Linux Privilege Escalation: From Foothold to Root
 
-This note explains **privilege escalation** on Linux, in plain language, using the TryHackMe Advent of Cyber 2026 room **"Top of the Stairs"**. It covers a real vulnerability (`sudo` CVE-2025-32463) step by step, so a beginner can follow the whole idea from start to finish.
+This note explains **privilege escalation** on Linux, in plain language, as a general learning reference. It covers a real vulnerability (`sudo` CVE-2025-32463) step by step, so a beginner can follow the whole idea from start to finish.
 
 > Only do this on machines you own or are allowed to test, such as TryHackMe labs.
 
@@ -40,7 +40,7 @@ Root carries **user ID 0** (written as `UID 0`). It has no restrictions: it can 
 
 ## 2. Foothold vs. ownership
 
-Before escalating, you usually start with a **foothold**: a working login for an ordinary, low-privilege account. In the room's story, the attacker already has SSH access as a user called `bandit-hunter`.
+Before escalating, you usually start with a **foothold**: a working login for an ordinary, low-privilege account — for example, SSH access as a regular user.
 
 A foothold is a real win, but it is **not** the same as owning the machine:
 
@@ -99,7 +99,7 @@ Two real vulnerabilities show the same pattern: a **trusted, everyday tool** tur
 
 In both cases, the route to root was **not** an exotic kernel exploit. It was a trusted, everyday tool with a hidden flaw. Attackers rarely break down walls — they find the door someone left unlocked.
 
-This is exactly the mindset used in the rest of this note: the target machine runs a specific, critically flawed version of `sudo`, the same trusted tool Baron Samedit abused.
+This is exactly the mindset used in the rest of this note: the example machine runs a specific, critically flawed version of `sudo`, the same trusted tool Baron Samedit abused.
 
 ---
 
@@ -116,7 +116,7 @@ id
 ```
 
 ```
-uid=1001(bandit-hunter) gid=1001(bandit-hunter) groups=1001(bandit-hunter)
+uid=1001(user) gid=1001(user) groups=1001(user)
 ```
 
 This shows:
@@ -146,11 +146,11 @@ sudo -l
 ```
 
 ```
-[sudo] password for bandit-hunter:
-Sorry, user bandit-hunter may not run sudo on techo-relay.
+[sudo] password for user:
+Sorry, user user may not run sudo on target-host.
 ```
 
-This says `bandit-hunter` is **not permitted to run anything through `sudo`**. On an ordinary machine, this line would mean `sudo` abuse is a dead end. Here, it isn't — and understanding **why** is the heart of this vulnerability.
+This says the account is **not permitted to run anything through `sudo`**. On an ordinary machine, this line would mean `sudo` abuse is a dead end. Here, it isn't — and understanding **why** is the heart of this vulnerability.
 
 ---
 
@@ -229,7 +229,7 @@ In technical terms, the script turns the "path-resolution-before-policy-check" f
 
 ### Running it
 
-Make sure you are connected over SSH as `bandit-hunter`. From the home directory:
+Make sure you are connected over SSH as the ordinary user. From the home directory:
 
 ```bash
 cd ~
@@ -237,7 +237,7 @@ cd ~
 ```
 
 ```
-root@techo-relay:/#
+root@target-host:/#
 ```
 
 Watch the prompt. It changed: the `$` that marks an ordinary user became a `#`, and the username in front of it is now `root`. That single character is the whole point of privilege escalation — walking onto the box as a low-privilege user, and standing at a root shell moments later.
@@ -251,10 +251,10 @@ id
 ```
 
 ```
-uid=0(root) gid=0(root) groups=0(root),1001(bandit-hunter)
+uid=0(root) gid=0(root) groups=0(root),1001(user)
 ```
 
-Compare this to the earlier result (`uid=1001(bandit-hunter)`). Now it reads `uid=0(root)`, with the old account trailing along as a supplementary group. UID 0 is the all-powerful account — and this confirms we are it.
+Compare this to the earlier result (`uid=1001(user)`). Now it reads `uid=0(root)`, with the old account trailing along as a supplementary group. UID 0 is the all-powerful account — and this confirms we are it.
 
 With root access, you can now read files that were previously off-limits:
 
@@ -311,4 +311,4 @@ The specific vulnerability changes from machine to machine, but this order never
 |------|-----|-----------|-----------------|
 | **PwnKit** | CVE-2021-4034 | `pkexec` (polkit) | 2022 |
 | **Baron Samedit** | CVE-2021-3156 | `sudo` | 2021 |
-| *(unnamed, used in this room)* | CVE-2025-32463 | `sudo` `--chroot` | 2025 |
+| *(unnamed)* | CVE-2025-32463 | `sudo` `--chroot` | 2025 |
